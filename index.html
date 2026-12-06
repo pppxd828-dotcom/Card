@@ -783,8 +783,8 @@ if (typeof module !== 'undefined') module.exports = CCEngine;
 <script>
 {
 const E = CCEngine;
-const VERSION = '1.0.0';\nconst DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSgbL4RT92rzYIOZd9M-jhjoXJWouS022rC_EIW3S1tjzLs7-7GxF3cpGbgEMWyvVrB4OKYk__3lIWE/pub?gid=0&single=true&output=csv';
-const $ = (s, r = document) => r.querySelector(s);
+const VERSION = '1.0.0';
+const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSgbL4RT92rzYIOZd9M-jhjoXJWouS022rC_EIW3S1tjzLs7-7GxF3cpGbgEMWyvVrB4OKYk__3lIWE/pub?gid=0&single=true&output=csv';
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
