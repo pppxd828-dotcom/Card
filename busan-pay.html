@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>釜山刷卡決策｜Lueng 2026/12/31–2027/1/4</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f7,#0b1a22);--card:light-dark(#fff,#12303d);--ink:light-dark(#0b1a22,#e6f2f7);--quiet:light-dark(#506b77,#9bb7c2);--line:light-dark(#cfe0e8,#244b5b);--ac:#ff2e7e;--good:light-dark(#0f8a46,#3fd286);--warn:light-dark(#a86b00,#f2b84b);--bad:light-dark(#c0322f,#ff7a75)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px 60px}
+h1{font-size:22px;margin:6px 0}h1 b{color:var(--ac)}
+h2{font-size:18px;margin:26px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.muted{color:var(--quiet);font-size:14px}
+label{display:block;font-size:13px;color:var(--quiet);margin:8px 0 2px}
+input,select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:15px;color:var(--ink)}
+.chk input{width:auto}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:600 15px inherit;cursor:pointer;margin-top:10px;width:100%}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.res{border-left:5px solid var(--good)}
+.leg{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.leg:last-child{border:0}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--quiet)}
+.ok{color:var(--good)}.wn{color:var(--warn)}.bd{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.big{font-size:26px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>釜山刷卡決策 <b>Lueng</b></h1>
+<div class="muted">2026/12/31–2027/1/4｜只用你帶去的卡／行動支付｜一律選韓元（KRW）結帳，不要選台幣 DCC</div>
+
+<h2>① 單筆試算</h2>
+<div class="card">
+  <div class="row">
+    <div><label>消費日期</label>
+      <select id="date"><option value="1231">12/31</option><option value="0101" selected>1/1</option><option value="0102">1/2</option><option value="0103">1/3</option><option value="0104">1/4</option></select></div>
+    <div><label>類別</label>
+      <select id="cat">
+        <option value="room">房費（東橫INN ₩383,800）</option>
+        <option value="food" selected>超商／餐飲</option>
+        <option value="shop">旅遊購物（百貨、SPAO、E-Mart、大創）</option>
+        <option value="transit">交通／T-money</option>
+        <option value="other">其他一般實體</option>
+      </select></div>
+  </div>
+  <div class="row">
+    <div><label>金額（₩ 韓元）</label><input id="krw" type="number" inputmode="numeric" value="10000"></div>
+    <div><label>匯率（NT$ / ₩1,000）</label><input id="fx" type="number" step="0.01" value="22.5"></div>
+  </div>
+  <div class="chk"><input type="checkbox" id="fLP"><label for="fLP" style="margin:0;color:inherit">LINE Pay 顯示是指定店（吃喝補給／旅遊購物）</label></div>
+  <div class="chk"><input type="checkbox" id="fIC"><label for="fIC" style="margin:0;color:inherit">店家支援 icash Pay TWQR 且帳戶有錢</label></div>
+  <div class="chk"><input type="checkbox" id="fBear"><label for="fBear" style="margin:0;color:inherit">是玉山熊本熊指定店／T-money</label></div>
+  <button id="go">算這筆該用什麼付</button>
+  <div id="out"></div>
+</div>
+
+<h2>② 額度追蹤（存在本機瀏覽器）</h2>
+<div class="card">
+  <div class="muted">按「記入」後會扣除下方剩餘額度；不確定的上限請照活動頁修改。</div>
+  <div class="row">
+    <div><label>LINE Pay 吃喝補給 剩餘可吃滿的消費（NT$）</label><input id="cLPfood" type="number" value="2000"></div>
+    <div><label>LINE Pay 旅遊購物 剩餘消費（NT$）</label><input id="cLPshop" type="number" value="5000"></div>
+    <div><label>uniopen 6% 加碼剩餘消費（NT$，≈13,333 − 本月已刷）</label><input id="cUni" type="number" value="13333"></div>
+    <div><label>icash Pay 5% 剩餘消費（NT$，上限未查證，請填）</label><input id="cIC" type="number" placeholder="未填＝不限"></div>
+    <div><label>熊本熊 8.5% 剩餘消費（NT$，上限未查證，請填）</label><input id="cBear" type="number" placeholder="未填＝不限"></div>
+    <div><label>星展 5% 剩餘消費（NT$，小額備用，可填）</label><input id="cDBS" type="number" placeholder="未填＝不限"></div>
+  </div>
+  <button class="ghost" id="commit">把上一筆結果記入額度</button>
+  <button class="ghost" id="reset">額度重設</button>
+</div>
+
+<h2>③ 刷卡順序（依你提供的規則）</h2>
+<div class="card">
+<table>
+<tr><th>日期</th><th>順序</th></tr>
+<tr><td>12/31</td><td>房費 ₩383,800 → <b>中信 uniopen 11%</b>（韓元結帳）；其餘小額 → <b>星展 5%</b></td></tr>
+<tr><td>1/1–1/4<br>超商餐飲</td><td>① LINE Pay＋DAWAY（指定店，約 NT$2,000 內 26.5%）→ ② icash Pay TWQR 5% → ③ 熊本熊指定店 8.5% → ④ uniopen 6% → ⑤ 星展 5% → ⑥ Richart／大戶溢出</td></tr>
+<tr><td>1/1–1/4<br>購物</td><td>LINE Pay＋DAWAY 旅遊購物指定店（約 NT$5,000 內 9.5%）→ 其餘同上</td></tr>
+</table>
+</div>
+
+<h2>④ 行程對照</h2>
+<div class="card">
+<table>
+<tr><th>行程消費</th><th>建議</th></tr>
+<tr><td>12/31 房費</td><td>uniopen 11%（韓元）</td></tr>
+<tr><td>12/31 西面宵夜湯飯（₩10,000 左右）</td><td>小額星展 5%；若已過韓國 00:00 就算 1/1，改走 1/1 順序（別為此特地拖時間）</td></tr>
+<tr><td>1/1 SPAO／新世界／E-Mart</td><td>先看 LINE Pay 是否列為旅遊購物指定店，是→9.5%；否→uniopen 6%</td></tr>
+<tr><td>餐廳、咖啡、麵包、超商</td><td>LINE Pay 指定店前 NT$2,000 → 之後 icash／熊本熊／uniopen</td></tr>
+<tr><td>市場、小吃攤（釜田市場、辣炒年糕）</td><td>多半收現金或 QR；有 TWQR 走 icash，否則現金，不要為了回饋多買</td></tr>
+<tr><td>公車／地鐵 T-money</td><td>熊本熊（T-money 8.5%）</td></tr>
+</table>
+<div class="muted" style="margin-top:8px">王道簽帳金融卡：卡別未確認，海外手續費 1.5%，不適用行動支付，且 1/5 才登錄，本頁不列入主順序。</div>
+</div>
+
+<div class="muted" style="margin-top:14px">⚠ 回饋為估算：LINE Pay「指定店」請以 App 內顯示為準；icash、熊本熊上限、星展 5% 上限我沒有查證數字，請在額度欄自行填入；全支付（ZeroPay）本趟不推薦；iPASS MONEY 韓國不適用。</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='busanPayCaps';
+const FIELDS=['cLPfood','cLPshop','cUni','cIC','cBear','cDBS'];
+try{const s=JSON.parse(localStorage[KEY]||'{}');FIELDS.forEach(k=>{if(s[k]!==undefined)$(k).value=s[k]})}catch(e){}
+FIELDS.forEach(k=>$(k).addEventListener('change',save));
+function save(){const s={};FIELDS.forEach(k=>s[k]=$(k).value);localStorage[KEY]=JSON.stringify(s)}
+const cap=id=>{const v=$(id).value;return v===''?Infinity:Math.max(0,+v)};
+let last=null;
+
+function plan(date,cat,twd,f){
+  const legs=[];let left=twd;
+  const take=(name,rate,capTwd,capId,note)=>{
+    if(left<=0||capTwd<=0)return;
+    const amt=Math.min(left,capTwd);
+    legs.push({name,rate,amt,capId,note,hit:amt<left&&capTwd!==Infinity});
+    left-=amt;
+  };
+  if(date==='1231'){
+    if(cat==='room')take('中信 uniopen（韓元結帳）',.11,Infinity,null,'12/31 海外實體最高 11%；上限未查證，大額請先確認');
+    take('星展傳說對決',.05,cap('cDBS'),'cDBS','12/31 小額 5%');
+  }else{
+    if(cat==='food'&&f.lp)take('LINE Pay ＋ 永豐 DAWAY',.265,cap('cLPfood'),'cLPfood','吃喝補給指定店；超過額度只剩 4%，改走下一順位');
+    if(cat==='shop'&&f.lp)take('LINE Pay ＋ 永豐 DAWAY',.095,cap('cLPshop'),'cLPshop','旅遊購物指定店；超過額度改走下一順位');
+    if(f.ic)take('icash Pay TWQR',.05,cap('cIC'),'cIC','需餘額／連結銀行帳戶有錢，綁信用卡不算');
+    if(f.bear)take('玉山熊本熊（指定店／T-money）',.085,cap('cBear'),'cBear','2027 Q1，兩個登錄已完成');
+    take('中信 uniopen',.06,cap('cUni'),'cUni','2%＋1%＋加碼 3%；加碼月上限 400 點（≈NT$13,333）');
+    take('星展傳說對決',.05,cap('cDBS'),'cDBS','小額備用');
+  }
+  if(left>0)legs.push({name:'台新 Richart／永豐大戶（溢出）',rate:null,amt:left,note:'回饋率依卡面；非必要不用'});
+  return legs;
+}
+
+$('go').onclick=()=>{
+  const krw=+$('krw').value||0,fx=(+$('fx').value||22.5)/1000,twd=krw*fx;
+  const f={lp:$('fLP').checked,ic:$('fIC').checked,bear:$('fBear').checked||$('cat').value==='transit'&&false};
+  if($('cat').value==='transit')f.bear=true;
+  const date=$('date').value,cat=$('cat').value;
+  const legs=plan(date,cat,twd,f);
+  let total=0;
+  legs.forEach(l=>{if(l.rate)total+=l.amt*l.rate});
+  last=legs;
+  $('out').innerHTML=`<div class="card res"><div class="muted">₩${krw.toLocaleString()} ≈ NT$${Math.round(twd).toLocaleString()}</div>
+  <div class="big">預估回饋 ≈ NT$${total.toFixed(0)}（${twd?(total/twd*100).toFixed(1):0}%）</div>
+  ${legs.map(l=>`<div class="leg"><div><b>${l.name}</b><br><span class="muted">${l.note||''}</span></div>
+   <div style="text-align:right">NT$${Math.round(l.amt).toLocaleString()}<br>${l.rate?`<span class="ok">${(l.rate*100).toFixed(1)}% ≈ NT$${(l.amt*l.rate).toFixed(0)}</span>`:'<span class="muted">—</span>'}
+   ${l.hit?'<br><span class="bd">⚠ 此額度用完</span>':''}</div></div>`).join('')}
+  <div class="muted" style="margin-top:6px">刷卡時選「韓元 KRW」。不要為了回饋多買。</div></div>`;
+};
+$('commit').onclick=()=>{
+  if(!last)return;
+  last.forEach(l=>{if(l.capId&&$(l.capId).value!==''){$(l.capId).value=Math.max(0,Math.round(+$(l.capId).value-l.amt))}});
+  save();alert('已記入額度');
+};
+$('reset').onclick=()=>{
+  const d={cLPfood:2000,cLPshop:5000,cUni:13333,cIC:'',cBear:'',cDBS:''};
+  FIELDS.forEach(k=>$(k).value=d[k]);save();
+};
+</script>
+</body>
+</html>
